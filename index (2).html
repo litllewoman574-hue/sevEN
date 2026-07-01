@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENHA Chatbot - ENHYPEN</title>
+    <style>
+        :root {
+            --primary-color: #FFD54F;
+            --secondary-color: #FFFDE7;
+            --chat-bg: rgba(249, 249, 246, 0.85);
+            --text-dark: #1A1A1A;
+            --bubble-user: #FFE082;
+            --bubble-bot: rgba(255, 255, 255, 0.92);
+            --border-color: #E0E0E0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #FCE4EC; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Imágenes de fondo externas (Laterales) */
+        .sidebar-bg {
+            position: absolute;
+            top: 5vh;
+            width: 280px;
+            height: 90vh;
+            background-image: url('98668a2e4f4e581f0f029a4dacbd0a8c.png?v=1');
+            background-size: cover;
+            background-position: center;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 1;
+        }
+
+        .sidebar-left { left: 40px; }
+        .sidebar-right { right: 40px; }
+
+        /* Contenedor del Chat */
+        .chat-container {
+            width: 100%;
+            max-width: 750px;
+            height: 90vh;
+            background-color: transparent;
+            border-radius: 20px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Encabezado */
+        .chat-header {
+            background-color: var(--primary-color);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            z-index: 15;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #E0E0E0;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .header-info h2 {
+            font-size: 22px;
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-info p {
+            font-size: 15px;
+            color: #616161;
+        }
+
+        /* Área de mensajes con imagen de fondo interna */
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            background-image: linear-gradient(rgba(249, 249, 246, 0.35), rgba(249, 249, 246, 0.35)), url('16631941aa09811853ac479400ae727e.png?v=1');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            max-width: 85%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .message.bot { align-self: flex-start; }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .bot-thumb {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bot-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 2px;
+        }
+
+        .message-bubble {
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 16px;
+            line-height: 1.5;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .bot .message-bubble {
+            background-color: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .user .message-bubble {
+            background-color: rgba(255, 213, 79, 0.95);
+            color: var(--text-dark);
+            border-bottom-right-radius: 4px;
+        }
+
+        /* Input / Formulario */
+        .chat-input-area {
+            padding: 20px;
+            background-color: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            position: relative;
+            z-index: 15;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 16px 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            outline: none;
+            font-size: 16px;
+            transition: border 0.2s;
+        }
+
+        .chat-input-area input:focus { border-color: #FFB300; }
+
+        .chat-input-area button {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 0 30px;
+            border-radius: 25px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-input-area button:hover { background-color: #FFA000; }
+
+        @media (max-width: 1350px) {
+            .sidebar-bg { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-bg sidebar-left"></div>
+    <div class="sidebar-bg sidebar-right"></div>
+
+    <div class="chat-container">
+        <!-- Encabezado -->
+        <div class="chat-header">
+            <div class="avatar-container">
+                <img src="ENHA_9.png?v=1" alt="ENHA">
+                <div class="status-dot"></div>
+            </div>
+            <div class="header-info">
+                <h2>ENHA</h2>
+                <p>En línea • Guía de ENHYPEN</p>
+            </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Entrada de texto -->
+        <form class="chat-input-area" id="chatForm">
+            <input type="text" id="userInput" placeholder="Escribe un número del 1 al 7..." autocomplete="off" required>
+            <button type="submit">Enviar</button>
+        </form>
+    </div>
+
+    <script>
+        const enhypenData = {
+            "1": {
+                nombre: "Jungwon (Líder)",
+                info: "<b>Nombre completo:</b> Yang Jungwon<br><b>Nombre coreano:</b> 양정원<br><b>Posición:</b> Líder, vocalista, bailarín<br><b>Fecha de nacimiento:</b> 9 de febrero de 2004<br><b>Signo zodiacal:</b> Acuario<br><b>Nacionalidad:</b> Coreana<br><b>Animal:</b> Gato🐱<br><br><b>Datos clave:</b> Es el líder de ENHYPEN, participó en I-LAND y destaca por su madurez y expresiones faciales.<br><br><b>FAQ:</b> ¿Color favorito? El azul. ¿Apodo? Yang Garden."
+            },
+            "2": {
+                nombre: "Heeseung",
+                info: "<b>Nombre completo:</b> Lee Heeseung<br><b>Nombre coreano:</b> 이희승<br><b>Posición:</b> Vocalista principal, bailarín<br><b>Fecha de nacimiento:</b> 15 de octubre de 2001<br><b>Signo zodiacal:</b> Libra<br><b>Nacionalidad:</b> Coreana<br><b>Animal:</b> Ciervo🦌<br><br><b>Datos clave:</b> Es el miembro de mayor edad y conocido como el 'ace' de la generación por destacar en canto, baile y rap.<br><br><b>FAQ:</b> ¿Su fortaleza? Voz increíblemente estable y versátil."
+            },
+            "3": {
+                nombre: "Jay",
+                info: "<b>Nombre completo:</b> Park Jongseong (Jay Park)<br><b>Nombre coreano:</b> @bakjongseong<br><b>Posición:</b> Rapero, bailarín, vocalista<br><b>Fecha de nacimiento:</b> 20 de abril de 2002<br><b>Signo zodiacal:</b> Tauro<br><b>Nacionalidad:</b> Coreano-estadounidense<br><b>Animal:</b> Águila🦅<br><br><b>Datos clave:</b> Nació en EE.UU., habla inglés fluido, es apasionado por la moda y la cocina, y cuida mucho de los miembros."
+            },
+            "4": {
+                nombre: "Jake",
+                info: "<b>Nombre completo:</b> Jake Sim<br><b>Nombre coreano:</b> 심재윤<br><b>Posición:</b> Vocalista, rapero<br><b>Fecha de nacimiento:</b> 15 de noviembre de 2002<br><b>Signo zodiacal:</b> Escorpio<br><b>Nacionalidad:</b> Coreano-australiano<br><b>Animal:</b> Perro🐶<br><br><b>Datos clave:</b> Creció en Australia (inglés nativo). Es famoso entre las ENGENE por su hermosa personalidad, calidez y amabilidad."
+            },
+            "5": {
+                nombre: "Sunghoon",
+                info: "<b>Nombre completo:</b> Park Sunghoon<br><b>Nombre coreano:</b> 박성훈<br><b>Posición:</b> Vocalista, bailarín<br><b>Fecha de nacimiento:</b> 8 de diciembre de 2002<br><b>Signo zodiacal:</b> Sagitario<br><b>Nacionalidad:</b> Coreana<br><b>Animal:</b> Pingüino🐧<br><br><b>Datos clave:</b> Fue patinador artístico profesional ganador de medallas nacionales. Tiene una imagen sumamente elegante y sofisticada."
+            },
+            "6": {
+                nombre: "Sunoo",
+                info: "<b>Nombre completo:</b> Kim Sunoo<br><b>Nombre coreano:</b> 김선우<br><b>Posición:</b> Vocalista<br><b>Fecha de nacimiento:</b> 24 de junio de 2003<br><b>Signo zodiacal:</b> Cáncer<br><b>Nacionalidad:</b> Coreana<br><b>Animal:</b> Zorro🦊<br><br><b>Datos clave:</b> Tiene una energía brillante, dulce y positiva. Destaca de sobremanera por sus expresiones faciales y conceptos alegres."
+            },
+            "7": {
+                nombre: "Ni-ki",
+                info: "<b>Nombre completo:</b> Nishimura Riki<br><b>Nombre japonés:</b> 西村力<br><b>Posición:</b> Bailarín principal, vocalista<br><b>Fecha de nacimiento:</b> 9 de diciembre de 2005<br><b>Signo zodiacal:</b> Sagitario<br><b>Nacionalidad:</b> Japonesa<br><b>Animal:</b> Puma🐆<br><br><b>Datos clave:</b> Es el maknae del grupo y considerado uno de los mejores bailarines de su generación gracias a su técnica y precisión."
+            }
+        };
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const botImgUrl = "ENHA_9.png?v=1"; 
+
+        function appendMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+
+            let avatarHTML = '';
+            if (sender === 'bot') {
+                avatarHTML = `<div class="bot-thumb"><img src="${botImgUrl}" alt="ENHA"></div>`;
+            }
+
+            messageDiv.innerHTML = `
+                ${avatarHTML}
+                <div class="message-bubble">${text}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        window.onload = () => {
+            const saludoInicial = "¡Hola ENGENE! Es un gran placer tenerte aquí &lt;3  Sé que eres un nuevo fan del grupo ENHYPEN, por lo tanto ¿a cuál quisieras conocer primero? Dime un número del 1 al 7 ( 1=Jungwon. 2= Heeseung. 3= Jay. 4= Sunghoon. 5= Jake. 6= Sunoo. 7= Ni-ki)";
+            appendMessage('bot', saludoInicial);
+        };
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            userInput.value = '';
+
+            setTimeout(() => {
+                if (enhypenData[text]) {
+                    const miembro = enhypenData[text];
+                    appendMessage('bot', `✨ ¡Excelente elección! Aquí tienes la información de <b>${miembro.nombre}</b>:<br><br>${miembro.info}<br><br>¿Deseas conocer a otro miembro? Elige un número del 1 al 7.`);
+                } else {
+                    let encontrado = false;
+                    for (const key in enhypenData) {
+                        if (text.toLowerCase().includes(enhypenData[key].nombre.split(' ')[0].toLowerCase())) {
+                            appendMessage('bot', `¡Veo que quieres conocer a ${enhypenData[key].nombre.split(' ')[0]}! Escribe el número <b>${key}</b> para ver su perfil completo.`);
+                            encontrado = true;
+                            break;
+                        }
+                    }
+                    if (!encontrado) {
+                        appendMessage('bot', "Ups, no entendí esa opción. Recuerda enviarme un número del <b>1 al 7</b> para mostrarte a los miembros de ENHYPEN, o escribe su nombre.");
+                    }
+                }
+            }, 600);
+        });
+    </script>
+</body>
+</html>
